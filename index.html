@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ทายพี่รหัสสุดหรรษา 🎮</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&display=swap');
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Mitr', sans-serif;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        body {
+            background: #121214;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            height: 100vh;
+            max-height: 850px;
+            background: #1a1a1e;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+            border: 2px solid #2a2a30;
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 481px) {
+            .container {
+                border-radius: 24px;
+                height: 90vh;
+            }
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            height: 100%;
+            padding: 24px;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        /* Intro Screen */
+        #intro-screen {
+            cursor: pointer;
+            background: radial-gradient(circle, #251c3a 0%, #110e1b 100%);
+        }
+
+        .floating-text {
+            font-size: 2rem;
+            font-weight: 600;
+            line-height: 1.6;
+            animation: float 3s ease-in-out infinite;
+            text-shadow: 0 0 20px rgba(138, 43, 226, 0.6);
+            padding: 20px;
+        }
+
+        .hint-click {
+            position: absolute;
+            bottom: 40px;
+            font-size: 0.9rem;
+            color: #6b6b76;
+            animation: pulse 1.5s infinite;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 14px 32px;
+            font-size: 1.1rem;
+            font-weight: 500;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-dark-green {
+            background-color: #1b4d22;
+            color: white;
+        }
+        .btn-dark-green:hover {
+            background-color: #246b2f;
+        }
+
+        .btn-blue {
+            background-color: #1a5cff;
+            color: white;
+        }
+
+        .btn-orange {
+            background-color: #ff7b00;
+            color: white;
+        }
+
+        /* Modals / Popups */
+        .popup {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 30px;
+            z-index: 100;
+            text-align: center;
+        }
+
+        .popup.active {
+            display: flex;
+        }
+
+        .popup-title {
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        /* Canvas Styles */
+        canvas {
+            background: #242428;
+            border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.8);
+            max-width: 100%;
+        }
+
+        .game-header {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+        }
+
+        /* Mobile Controls Overlay */
+        .mobile-controls {
+            display: flex;
+            width: 100%;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        .ctrl-btn {
+            flex: 1;
+            background: #2e2e36;
+            border: 1px solid #444;
+            color: white;
+            padding: 15px;
+            margin: 0 5px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            touch-action: manipulation;
+        }
+
+        /* Game 3: Drawing styling */
+        .riddle-box {
+            background: #25252b;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+            border-left: 4px solid #ff7b00;
+            text-align: left;
+        }
+        #drawing-canvas {
+            background: #ffffff;
+            cursor: crosshair;
+        }
+
+        /* Game 4: Coffee Shop Styles */
+        .coffee-ui {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .order-bubble {
+            background: #312e41;
+            border: 2px solid #564f73;
+            padding: 16px;
+            border-radius: 16px;
+            position: relative;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        .coffee-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            width: 100%;
+        }
+        .action-card {
+            background: #26262b;
+            border: 2px solid #3e3e46;
+            padding: 14px;
+            border-radius: 12px;
+            cursor: pointer;
+            text-align: center;
+            font-size: 0.95rem;
+        }
+        .action-card.done {
+            border-color: #246b2f;
+            background: #1b3a22;
+        }
+        .patience-bar {
+            width: 100%;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .patience-fill {
+            height: 100%;
+            background: #ff3b30;
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        /* Final Screen Styling */
+        .final-card {
+            background: linear-gradient(145deg, #232329, #16161a);
+            padding: 24px;
+            border-radius: 20px;
+            border: 1px solid #333;
+            text-align: left;
+            width: 100%;
+            overflow-y: auto;
+            max-height: 80%;
+        }
+        .social-link {
+            display: inline-block;
+            background: #2e2e36;
+            padding: 8px 14px;
+            border-radius: 8px;
+            margin-top: 6px;
+            color: #00e5ff;
+            font-family: monospace;
+            font-size: 1.1rem;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="intro-screen" class="screen active" onclick="advanceIntro()">
+        <div id="intro-text" class="floating-text">ไงน้อง</div>
+        <div id="intro-btn-container" style="display:none;">
+            <button class="btn btn-dark-green" onclick="startGame1(event)">เริ่มเล่นเกมส์</button>
+        </div>
+        <div id="click-hint" class="hint-click">(คลิกหน้าจอเพื่อไปบทต่อไป)</div>
+    </div>
+
+    <div id="game1-screen" class="screen">
+        <div class="game-header">
+            <span>🚗 หลบสิ่งกีดขวาง 2D</span>
+            <span id="game1-score">เหรียญ: 0/5</span>
+        </div>
+        <canvas id="car-canvas" width="320" height="400"></canvas>
+        <div class="mobile-controls">
+            <button class="ctrl-btn" id="car-left">◀ ซ้าย</button>
+            <button class="ctrl-btn" id="car-right">ขวา ▶</button>
+        </div>
+    </div>
+
+    <div id="game2-screen" class="screen">
+        <div class="game-header">
+            <span>🦖 ไดโนเสาร์กระโดดข้ามกระบองเพชร</span>
+            <span id="game2-score">คะแนน: 0/300</span>
+        </div>
+        <canvas id="dino-canvas" width="360" height="200"></canvas>
+        <div class="mobile-controls">
+            <button class="ctrl-btn" id="dino-jump-btn">กระโดด (แตะ/Space)</button>
+            <button class="ctrl-btn" id="dino-duck-btn">ก้มตัว (แตะค้าง/ลูกศรลง)</button>
+        </div>
+    </div>
+
+    <div id="game3-screen" class="screen">
+        <div class="game-header">
+            <span>🎨 เกมใบ้คำและวาดตาม</span>
+        </div>
+        <div style="width:100%; margin-bottom:10px;">
+            <div class="riddle-box" id="riddle-1">คำใบ้ 1</div>
+            <div class="riddle-box" id="riddle-2">คำใบ้ 2</div>
+            <div class="riddle-box" id="riddle-3">คำใบ้ 3</div>
+        </div>
+        <p style="font-size:0.85rem; color:#aaa; margin-bottom:5px;">พื้นที่จินตนาการลายเส้น:</p>
+        <canvas id="drawing-canvas" width="320" height="220"></canvas>
+        <div style="display:flex; gap:10px; width:100%; margin-top:10px;">
+            <button class="btn btn-orange" style="flex:1; margin:0;" onclick="clearCanvas()">ล้างหน้าจอ</button>
+            <button class="btn btn-blue" style="flex:1; margin:0;" onclick="submitDrawing()">ส่งผลงาน</button>
+        </div>
+    </div>
+
+    <div id="game4-screen-1" class="screen">
+        <h2>☕ เกม กาแฟสายมั่ว</h2>
+        <p style="color:#aaa; margin-bottom:20px;">ขั้นตอนที่ 1: รับออเดอร์หน้าร้าน</p>
+        <div class="order-bubble">
+            <strong>ลูกค้า:</strong> <br>
+            "ขอออเดอร์ตามนี้ครับพี่! เอา <b>กาแฟเย็น</b> สูตรพิเศษ แยกชั้น ท็อปปิ้งด้วย <b>วิปครีม</b> และ <b>สตรอว์เบอร์รีสด</b> นะครับ!"
+        </div>
+        <button class="btn btn-blue" onclick="goToCoffeeKitchen()">เข้าสู่ห้องเครื่องชงกาแฟ</button>
+    </div>
+
+    <div id="game4-screen-2" class="screen">
+        <div class="game-header">
+            <span>☕ ขั้นตอนการปรุงเครื่องชง</span>
+            <span id="coffee-timer">ความอดทน!</span>
+        </div>
+        <div class="patience-bar"><div id="patience-fill" class="patience-fill"></div></div>
+        
+        <div class="coffee-ui">
+            <div class="coffee-grid">
+                <div id="step-grind" class="action-card" onclick="coffeeProcess('grind')">1. บดเมล็ดกาแฟ</div>
+                <div id="step-tamp" class="action-card" onclick="coffeeProcess('tamp')">2. แทมป์ผงกาแฟ</div>
+                <div id="step-extract" class="action-card" onclick="coffeeProcess('extract')">3. สกัดเอสเปรสโซ่</div>
+                <div id="step-base" class="action-card" onclick="coffeeProcess('base')">4. เตรียมเบส (เลือกน้ำแข็ง)</div>
+            </div>
+            
+            <p style="font-size:0.9rem; text-align:left; color:#ff7b00; margin-top:5px;">เลือกท็อปปิ้งให้ตรงออเดอร์:</p>
+            <div style="display:flex; gap:8px; width:100%;">
+                <label style="flex:1; background:#26262b; padding:10px; border-radius:8px; font-size:0.85rem;">
+                    <input type="checkbox" id="top-whip"> วิปครีม
+                </label>
+                <label style="flex:1; background:#26262b; padding:10px; border-radius:8px; font-size:0.85rem;">
+                    <input type="checkbox" id="top-strawberry"> สตรอว์เบอร์รี
+                </label>
+                <label style="flex:1; background:#26262b; padding:10px; border-radius:8px; font-size:0.85rem;">
+                    <input type="checkbox" id="top-orange"> ส้มสด
+                </label>
+            </div>
+            
+            <button class="btn btn-dark-green" style="width:100%; margin-top:10px;" onclick="serveCoffee()">เสิร์ฟออเดอร์ให้ลูกค้า</button>
+        </div>
+    </div>
+
+    <div id="final-screen" class="screen">
+        <h2 style="color:#00ff88; margin-bottom:15px; font-size:1.8rem;">🎉 สรุปพี่รหัสของน้อง 🎉</h2>
+        <div class="final-card">
+            <p style="font-size:1.05rem; line-height:1.7; color:#e2e2e9; white-space: pre-line;" id="final-text-reveal">
+                ไงน้อง พี่ชื่อ ลอร่า หรือชื่อจริงก็คือ แพรวา พี่อยู่ห้อง2/5 นะน้อง มีอะไรก็ปรึกษาพี่ได้นะไอ้น้องง ไม่ว่าจะเรื่องเครียด งาน หรือเรื่อง อื่นๆ ก็มาปรึกษาพี่ได้ตลอกเลยนะะ
+            </p>
+            <div style="margin-top:20px;">
+                <p style="color:#aaa; font-size:0.9rem;">ช่องทางการติดต่อ:</p>
+                <div>IG พี่: <span class="social-link">songtza_007</span></div>
+                <div>Discord พี่: <span class="social-link">kaiser020755</span></div>
+            </div>
+        </div>
+        <p style="margin-top:20px; font-size:0.9rem; color:#666;">ทักมาได้เลยย พี่ไม่กัด จริงๆนะ 🐯</p>
+    </div>
+
+    <div id="game-over-popup" class="popup">
+        <div class="popup-title" style="color:#ff3b30;">🚨 GAME OVER 🚨</div>
+        <p id="game-over-msg" style="font-size:1.2rem; margin-bottom:20px;"></p>
+        <button class="btn btn-orange" id="retry-btn">ลองใหม่อีกครั้ง</button>
+    </div>
+
+    <div id="game-win-popup" class="popup">
+        <div class="popup-title" style="color:#00ff88;">✨ สวรรค์ทรงโปรด ✨</div>
+        <p id="game-win-msg" style="font-size:1.2rem; margin-bottom:20px;"></p>
+        <button class="btn btn-blue" id="continue-btn">ดำเนินการต่อ</button>
+    </div>
+
+</div>
+
+<script>
+    // System Screen Navigation State
+    let introStep = 0;
+    const introLines = [
+        "ไงน้อง",
+        "ก่อนที่จะมาเริ่มเฉลยพี่รหัสกัน",
+        "พี่ขอนำเสนอ มินิเกม!!",
+        "ถ้าน้องไม่เล่น น้องก็จะไม่รู้ว่าพี่เป็นใคร วะฮ่าๆๆๆ"
+    ];
+
+    function advanceIntro() {
+        if (introStep < introLines.length - 1) {
+            introStep++;
+            document.getElementById('intro-text').innerText = introLines[introStep];
+            if (introStep === introLines.length - 1) {
+                document.getElementById('click-hint').style.display = 'none';
+                document.getElementById('intro-btn-container').style.display = 'block';
+            }
+        }
+    }
+
+    function changeScreen(currentId, nextId) {
+        document.getElementById(currentId).classList.remove('active');
+        document.getElementById(nextId).classList.add('active');
+    }
+
+    function showGameOver(msg, retryCallback) {
+        document.getElementById('game-over-msg').innerText = msg;
+        const popup = document.getElementById('game-over-popup');
+        popup.classList.add('active');
+        document.getElementById('retry-btn').onclick = () => {
+            popup.classList.remove('active');
+            retryCallback();
+        };
+    }
+
+    function showGameWin(msg, continueCallback) {
+        document.getElementById('game-win-msg').innerText = msg;
+        const popup = document.getElementById('game-win-popup');
+        popup.classList.add('active');
+        document.getElementById('continue-btn').onclick = () => {
+            popup.classList.remove('active');
+            continueCallback();
+        };
+    }
+
+    // ==========================================
+    // GAME 1: 2D CAR OBSTACLE AVOIDANCE
+    // ==========================================
+    let carCanvas, carCtx, carInterval;
+    let playerCar, obstacles, coins, carScore, carSpeed;
+    
+    function startGame1(e) {
+        if(e) e.stopPropagation();
+        changeScreen('intro-screen', 'game1-screen');
+        initGame1();
+    }
+
+    function initGame1() {
+        carCanvas = document.getElementById('car-canvas');
+        carCtx = carCanvas.getContext('2d');
+        carScore = 0;
+        carSpeed = 3;
+        playerCar = { lane: 1, targetX: 135, x: 135, y: 330, width: 50, height: 60 };
+        obstacles = [];
+        coins = [];
+        document.getElementById('game1-score').innerText = `เหรียญ: ${carScore}/5`;
+
+        // Event Handling
+        window.addEventListener('keydown', handleCarKey);
+        document.getElementById('car-left').onclick = () => moveCar(-1);
+        document.getElementById('car-right').onclick = () => moveCar(1);
+
+        clearInterval(carInterval);
+        carInterval = setInterval(updateGame1, 1000 / 60);
+    }
+
+    function handleCarKey(e) {
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') moveCar(-1);
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') moveCar(1);
+    }
+
+    function moveCar(dir) {
+        playerCar.lane = Math.max(0, Math.min(2, playerCar.lane + dir));
+        // 3 Lanes X coordinates: 25, 135, 245
+        playerCar.targetX = 25 + playerCar.lane * 110;
+    }
+
+    function updateGame1() {
+        // Smooth slide movement
+        playerCar.x += (playerCar.targetX - playerCar.x) * 0.2;
+
+        // Logic & Spawn
+        if (Math.random() < 0.02) {
+            let randLane = Math.floor(Math.random() * 3);
+            obstacles.push({ x: 35 + randLane * 110, y: -50, size: 30 });
+        }
+        if (Math.random() < 0.015) {
+            let randLane = Math.floor(Math.random() * 3);
+            coins.push({ x: 40 + randLane * 110, y: -50, size: 20 });
+        }
+
+        // Move Obstacles & Coins
+        obstacles.forEach(o => o.y += carSpeed);
+        coins.forEach(c => c.y += carSpeed);
+
+        // Collision Check
+        for (let i = 0; i < obstacles.length; i++) {
+            let o = obstacles[i];
+            if (o.y + o.size > playerCar.y && o.y < playerCar.y + playerCar.height &&
+                o.x + o.size > playerCar.x && o.x < playerCar.x + playerCar.width) {
+                clearInterval(carInterval);
+                window.removeEventListener('keydown', handleCarKey);
+                let overMsgs = ["มันยากขนาดนั้นเลยเหรอน้อง", "วะฮ่าๆ เล่นให้ผ่านละกัน~"];
+                showGameOver(overMsgs[Math.floor(Math.random() * overMsgs.length)], initGame1);
+                return;
+            }
+        }
+
+        // Coin collection check
+        for (let i = coins.length - 1; i >= 0; i--) {
+            let c = coins[i];
+            if (c.y + c.size > playerCar.y && c.y < playerCar.y + playerCar.height &&
+                c.x + c.size > playerCar.x && c.x < playerCar.x + playerCar.width) {
+                coins.splice(i, 1);
+                carScore++;
+                document.getElementById('game1-score').innerText = `เหรียญ: ${carScore}/5`;
+                if (carScore >= 5) {
+                    clearInterval(carInterval);
+                    window.removeEventListener('keydown', handleCarKey);
+                    let winMsgs = ["ยินดีด้วย! แต่แค่นี้ยังไม่พอหรอกนะ", "ทำได้ดีมาก! เตรียมสำหรับด่านต่อไป"];
+                    showGameWin(winMsgs[Math.floor(Math.random() * winMsgs.length)], () => {
+                        changeScreen('game1-screen', 'game2-screen');
+                        startGame2();
+                    });
+                    return;
+                }
+            }
+        }
+
+        // Clean arrays
+        obstacles = obstacles.filter(o => o.y < 420);
+        coins = coins.filter(c => c.y < 420);
+
+        // Drawing Design
+        carCtx.clearRect(0, 0, carCanvas.width, carCanvas.height);
+        
+        // Draw Road Lanes Line
+        carCtx.strokeStyle = "#555";
+        carCtx.setLineDash([20, 20]);
+        carCtx.lineWidth = 4;
+        carCtx.beginPath();
+        carCtx.moveTo(106, 0); carCtx.lineTo(106, 400);
+        carCtx.moveTo(213, 0); carCtx.lineTo(213, 400);
+        carCtx.stroke();
+        carCtx.setLineDash([]);
+
+        // Draw Player (Blue Car Box)
+        carCtx.fillStyle = "#007bff";
+        carCtx.fillRect(playerCar.x, playerCar.y, playerCar.width, playerCar.height);
+        carCtx.fillStyle = "#00e5ff"; // Windows
+        carCtx.fillRect(playerCar.x + 8, playerCar.y + 10, playerCar.width - 16, 12);
+
+        // Draw Obstacles (Red Blobs)
+        carCtx.fillStyle = "#ff3b30";
+        obstacles.forEach(o => {
+            carCtx.fillRect(o.x, o.y, o.size, o.size);
+        });
+
+        // Draw Coins (Gold Circles)
+        carCtx.fillStyle = "#ffcc00";
+        coins.forEach(c => {
+            carCtx.beginPath();
+            carCtx.arc(c.x + c.size/2, c.y + c.size/2, c.size/2, 0, Math.PI * 2);
+            carCtx.fill();
+        });
+    }
+
+
+    // ==========================================
+    // GAME 2: DINO JUMP CACTUS
+    // ==========================================
+    let dinoCanvas, dinoCtx, dinoInterval;
+    let dino, dinoObstacles, dinoScore, game2Active;
+
+    function startGame2() {
+        dinoCanvas = document.getElementById('dino-canvas');
+        dinoCtx = dinoCanvas.getContext('2d');
+        dinoScore = 0;
+        game2Active = true;
+        dino = { x: 30, y: 140, baseHeight: 40, width: 30, height: 40, vy: 0, gravity: 0.6, isJumping: false, isDucking: false };
+        dinoObstacles = [];
+
+        window.addEventListener('keydown', handleDinoKey);
+        window.addEventListener('keyup', handleDinoKeyUp);
+        
+        document.getElementById('dino-jump-btn').onmousedown = () => triggerDinoJump();
+        document.getElementById('dino-jump-btn').ontouchstart = (e) => { e.preventDefault(); triggerDinoJump(); };
+        
+        const duckBtn = document.getElementById('dino-duck-btn');
+        duckBtn.onmousedown = () => triggerDinoDuck(true);
+        duckBtn.onmouseup = () => triggerDinoDuck(false);
+        duckBtn.ontouchstart = (e) => { e.preventDefault(); triggerDinoDuck(true); };
+        duckBtn.ontouchend = (e) => { e.preventDefault(); triggerDinoDuck(false); };
+
+        clearInterval(dinoInterval);
+        dinoInterval = setInterval(updateGame2, 1000 / 60);
+    }
+
+    function handleDinoKey(e) {
+        if (e.key === ' ' || e.key === 'ArrowUp') {
+            e.preventDefault();
+            triggerDinoJump();
+        }
+        if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            triggerDinoDuck(true);
+        }
+    }
+
+    function handleDinoKeyUp(e) {
+        if (e.key === 'ArrowDown') {
+            triggerDinoDuck(false);
+        }
+    }
+
+    function triggerDinoJump() {
+        if (!dino.isJumping && !dino.isDucking) {
+            dino.vy = -11;
+            dino.isJumping = true;
+        }
+    }
+
+    function triggerDinoDuck(isDuck) {
+        if (isDuck && !dino.isJumping) {
+            dino.isDucking = true;
+            dino.height = 20;
+            dino.y = 160; 
+        } else if (!isDuck) {
+            dino.isDucking = false;
+            dino.height = dino.baseHeight;
+            if(!dino.isJumping) dino.y = 140;
+        }
+    }
+
+    function updateGame2() {
+        if (!game2Active) return;
+
+        // Physics
+        dino.y += dino.vy;
+        dino.vy += dino.gravity;
+
+        if (dino.y >= 140 && !dino.isDucking) {
+            dino.y = 140;
+            dino.vy = 0;
+            dino.isJumping = false;
+        }
+
+        // Score system over time
+        dinoScore++;
+        document.getElementById('game2-score').innerText = `คะแนน: ${dinoScore}/300`;
+
+        if (dinoScore >= 300) {
+            endDinoGame(true);
+            return;
+        }
+
+        // Spawn obstacles (Cactus=0, Bird=1)
+        if (Math.random() < 0.015 && dinoObstacles.length === 0 || (dinoObstacles.length > 0 && dinoObstacles[dinoObstacles.length-1].x < 200 && Math.random() < 0.01)) {
+            let type = Math.random() < 0.3 ? 1 : 0; // 30% chance for birds
+            if (type === 0) {
+                dinoObstacles.push({ type: 0, x: 380, y: 145, width: 20, height: 35 });
+            } else {
+                dinoObstacles.push({ type: 1, x: 380, y: 110, width: 25, height: 20 });
+            }
+        }
+
+        // Move and Check collision
+        for (let i = 0; i < dinoObstacles.length; i++) {
+            let obs = dinoObstacles[i];
+            obs.x -= 4.5;
+
+            if (obs.x < dino.x + dino.width && obs.x + obs.width > dino.x &&
+                obs.y < dino.y + dino.height && obs.y + obs.height > dino.y) {
+                endDinoGame(false);
+                return;
+            }
+        }
+
+        dinoObstacles = dinoObstacles.filter(o => o.x > -40);
+
+        // Drawing Canvas
+        dinoCtx.clearRect(0, 0, dinoCanvas.width, dinoCanvas.height);
+
+        // Ground line
+        dinoCtx.strokeStyle = "#ffffff";
+        dinoCtx.lineWidth = 2;
+        dinoCtx.beginPath();
+        dinoCtx.moveTo(0, 180);
+        dinoCtx.lineTo(dinoCanvas.width, 180);
+        dinoCtx.stroke();
+
+        // Draw Dino (Green entity)
+        dinoCtx.fillStyle = "#4cd964";
+        dinoCtx.fillRect(dino.x, dino.y, dino.width, dino.height);
+
+        // Draw Obstacles
+        dinoObstacles.forEach(o => {
+            if (o.type === 0) {
+                dinoCtx.fillStyle = "#ff9500"; // Cactus
+                dinoCtx.fillRect(o.x, o.y, o.width, o.height);
+            } else {
+                dinoCtx.fillStyle = "#ff2d55"; // Bird
+                dinoCtx.fillRect(o.x, o.y, o.width, o.height);
+            }
+        });
+    }
+
+    function endDinoGame(isWin) {
+        game2Active = false;
+        clearInterval(dinoInterval);
+        window.removeEventListener('keydown', handleDinoKey);
+        window.removeEventListener('keyup', handleDinoKeyUp);
+
+        if (isWin) {
+            let winMsgs = ["หึ้ยยย โหดจัด", "ตึงจัดดด"];
+            showGameWin(winMsgs[Math.floor(Math.random() * winMsgs.length)], () => {
+                changeScreen('game2-screen', 'game3-screen');
+                startDrawingGame();
+            });
+        } else {
+            let overMsgs = ["ทำใจและเริ่มใหม่", "พักแล้วมากินส้มตำกับพี่ดีกว่านะน้อง"];
+            showGameOver(overMsgs[Math.floor(Math.random() * overMsgs.length)], startGame2);
+        }
+    }
+
+
+    // ==========================================
+    // GAME 3: RIDDLE AND DRAWING
+    // ==========================================
+    const allRiddles = [
+        "ฉลามอะไรเอ่ย... น่ารักที่สุด? (คำตอบขำๆ: ฉลามชอบงับคุณ)",
+        "ปลาอะไรเอ่ย... ขี้เกียจที่สุด? (คำตอบขำๆ: ปลาวาน)",
+        "นกอะไรเอ่ย บินสูงที่สุด? (คำตอบขำๆ: นกอินทรี)",
+        "ล้างจานยังไง... มือไม่เปียก? (คำตอบขำๆ: ให้คนอื่นล้าง)"
+    ];
+    let drawCanvas, drawCtx, isPainting = false;
+
+    function startDrawingGame() {
+        drawCanvas = document.getElementById('drawing-canvas');
+        drawCtx = drawCanvas.getContext('2d');
+        clearCanvas();
+
+        // Shuffle and pick 3 unique riddles
+        let shuffled = [...allRiddles].sort(() => 0.5 - Math.random());
+        document.getElementById('riddle-1').innerText = "1️⃣ " + shuffled[0];
+        document.getElementById('riddle-2').innerText = "2️⃣ " + shuffled[1];
+        document.getElementById('riddle-3').innerText = "3️⃣ " + shuffled[2];
+
+        // Canvas listeners
+        drawCanvas.onmousedown = (e) => { isPainting = true; draw(e); };
+        drawCanvas.onmouseup = () => { isPainting = false; drawCtx.beginPath(); };
+        drawCanvas.onmousemove = draw;
+
+        // Mobile touch support
+        drawCanvas.ontouchstart = (e) => { isPainting = true; drawTouch(e); };
+        drawCanvas.ontouchend = () => { isPainting = false; drawCtx.beginPath(); };
+        drawCanvas.ontouchmove = drawTouch;
+    }
+
+    function clearCanvas() {
+        drawCtx.fillStyle = "#ffffff";
+        drawCtx.fillRect(0, 0, drawCanvas.width, drawCanvas.height);
+        drawCtx.lineWidth = 4;
+        drawCtx.lineCap = 'round';
+        drawCtx.strokeStyle = '#000000';
+    }
+
+    function draw(e) {
+        if (!isPainting) return;
+        const rect = drawCanvas.getBoundingClientRect();
+        drawCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        drawCtx.stroke();
+        drawCtx.beginPath();
+        drawCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+    }
+
+    function drawTouch(e) {
+        if (!isPainting) return;
+        e.preventDefault();
+        const rect = drawCanvas.getBoundingClientRect();
+        const touch = e.touches[0];
+        drawCtx.lineTo(touch.clientX - rect.left, touch.clientY - rect.top);
+        drawCtx.stroke();
+        drawCtx.beginPath();
+        drawCtx.moveTo(touch.clientX - rect.left, touch.clientY - rect.top);
+    }
+
+    function submitDrawing() {
+        // Calculate drawing pixels to verify they actually tried drawing something
+        const imgData = drawCtx.getImageData(0, 0, drawCanvas.width, drawCanvas.height);
+        let darkPixels = 0;
+        for (let i = 0; i < imgData.data.length; i += 4) {
+            if (imgData.data[i] < 200) darkPixels++; // finding non-white pixels
+        }
+
+        if (darkPixels < 150) {
+            showGameOver("พี่รู้ว่ายังไม่ได้วาดเลย! วาดอะไรซักหน่อยเซ่ไอ้น้อง!", startDrawingGame);
+            return;
+        }
+
+        // Simulate AI analyzing system score over 50%
+        let simulatedPercent = Math.floor(Math.random() * 45) + 51; // 51% to 96%
+        
+        // If it's the absolute first attempt, let's give a funny probability of art fail
+        if (Math.random() < 0.25) {
+            let failMsgs = ["ลองทบทวนวิชาศิลปะตอนป.3ดูนะน้อง", "คำว่า พี่รู้ว่าน้องทำได้"];
+            showGameOver(`ผลลัพธ์: ${Math.floor(Math.random()*30)+15}% \n ${failMsgs[Math.floor(Math.random()*failMsgs.length)]}`, startDrawingGame);
+        } else {
+            let winMsgs = ["หึ้ยย รุ่นน้องปีนี้อย่างเอา", "ข้าน้อยขอชาบูขอรับ!"];
+            showGameWin(`ลายเส้นเข้ากันได้สูงสุดถึง: ${simulatedPercent}%! \n ${winMsgs[Math.floor(Math.random()*winMsgs.length)]}`, () => {
+                changeScreen('game3-screen', 'game4-screen-1');
+            });
+        }
+    }
+
+
+    // ==========================================
+    // GAME 4: CRAZY COFFEE CRAFT
+    // ==========================================
+    let coffeeState = { grind: false, tamp: false, extract: false, base: false };
+    let coffeePatience = 100;
+    let coffeeTimerInterval;
+
+    function goToCoffeeKitchen() {
+        changeScreen('game4-screen-1', 'game4-screen-2');
+        coffeeState = { grind: false, tamp: false, extract: false, base: false };
+        coffeePatience = 100;
+        
+        // Reset element designs
+        ['step-grind', 'step-tamp', 'step-extract', 'step-base'].forEach(id => {
+            document.getElementById(id).classList.remove('done');
+        });
+        document.getElementById('top-whip').checked = false;
+        document.getElementById('top-strawberry').checked = false;
+        document.getElementById('top-orange').checked = false;
+
+        clearInterval(coffeeTimerInterval);
+        coffeeTimerInterval = setInterval(() => {
+            coffeePatience -= 0.8;
+            document.getElementById('patience-fill').style.width = coffeePatience + '%';
+            if (coffeePatience <= 0) {
+                endCoffeeGame(false);
+            }
+        }, 100);
+    }
+
+    function coffeeProcess(step) {
+        if (step === 'grind') {
+            coffeeState.grind = true;
+            document.getElementById('step-grind').classList.add('done');
+        }
+        if (step === 'tamp') {
+            if (!coffeeState.grind) return;
+            coffeeState.tamp = true;
+            document.getElementById('step-tamp').classList.add('done');
+        }
+        if (step === 'extract') {
+            if (!coffeeState.tamp) return;
+            coffeeState.extract = true;
+            document.getElementById('step-extract').classList.add('done');
+        }
+        if (step === 'base') {
+            coffeeState.base = true; // Selected Cold Menu Ice
+            document.getElementById('step-base').classList.add('done');
+        }
+    }
+
+    function serveCoffee() {
+        const whip = document.getElementById('top-whip').checked;
+        const strawberry = document.getElementById('top-strawberry').checked;
+        const orange = document.getElementById('top-orange').checked;
+
+        // Validation against original customer order (Grind, Tamp, Extract, Base=Ice, Toppings=Whip+Strawberry)
+        if (coffeeState.grind && coffeeState.tamp && coffeeState.extract && coffeeState.base && whip && strawberry && !orange) {
+            endCoffeeGame(true);
+        } else {
+            endCoffeeGame(false);
+        }
+    }
+
+    function endCoffeeGame(isWin) {
+        clearInterval(coffeeTimerInterval);
+        if (isWin) {
+            // Trigger Final Dialog Chain Sequence via screen update overlay
+            changeScreen('game4-screen-2', 'intro-screen');
+            document.getElementById('intro-btn-container').style.display = 'none';
+            document.getElementById('click-hint').style.display = 'block';
+            
+            introStep = 0;
+            // Override the script lines for the final cinematic text interaction
+            finalSequenceStep = 0;
+            setupFinalDialogChain();
+        } else {
+            let overMsgs = ["ไปทำมาใหม่นะไอ้น้อง!", "พี่จะหักเงินเดือนน้อง!"];
+            showGameOver(overMsgs[Math.floor(Math.random() * overMsgs.length)], goToCoffeeKitchen);
+        }
+    }
+
+    // Custom Interactive flow logic for the ending texts
+    let finalSequenceStep = 0;
+    const finalDialogs = [
+        "ยินดีด้วย!",
+        "น้องทำภารกิจอันยิ่งใหญ่สำเร็จแล้ว!!",
+        "วู้ฮู้ววววว!",
+        "เอาล่ๆ กลับเข้าเรื่องละๆ"
+    ];
+
+    function setupFinalDialogChain() {
+        document.getElementById('intro-text').innerText = finalDialogs[0];
+        // Replace intro screen trigger event handler dynamically
+        document.getElementById('intro-screen').onclick = () => {
+            finalSequenceStep++;
+            if (finalSequenceStep < finalDialogs.length) {
+                document.getElementById('intro-text').innerText = finalDialogs[finalSequenceStep];
+            } else {
+                // Shift screen directly to reveal data dashboard
+                changeScreen('intro-screen', 'final-screen');
+            }
+        };
+    }
+</script>
+</body>
+</html>
